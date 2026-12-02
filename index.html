@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ჯავშნები">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1f3d36">
+<title>ჯავშნები</title>
+<style>
+:root{
+  --bg:#f3f5f2; --card:#ffffff; --ink:#1d2a26; --muted:#66756f;
+  --line:#d9e0db; --accent:#1f3d36; --accent-ink:#ffffff; --warn:#a33a2a; --ok:#2d6a4f;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#141a18; --card:#1d2623; --ink:#e8eeeb; --muted:#93a39c;
+    --line:#2f3b37; --accent:#8fd1b5; --accent-ink:#10201a; --warn:#e58a78; --ok:#8fd1b5; }
+}
+*{box-sizing:border-box}
+html{ -webkit-text-size-adjust:100% }
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:16px/1.45 -apple-system,"Noto Sans Georgian","Segoe UI",Roboto,sans-serif;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(24px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+}
+header{ padding:18px 16px 6px; display:flex; justify-content:space-between; align-items:center; gap:12px }
+h1{ font-size:22px; margin:0; letter-spacing:.2px }
+.tabs{ display:flex; gap:6px; padding:8px 16px; position:sticky; top:0; background:var(--bg); z-index:5 }
+.tabs button{
+  flex:1; padding:11px 8px; border:1px solid var(--line); background:var(--card);
+  color:var(--ink); border-radius:10px; font:inherit; font-weight:600;
+}
+.tabs button.on{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent) }
+main{ padding:8px 16px; max-width:640px; margin:0 auto }
+section{ display:none } section.on{ display:block }
+.card{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px }
+label{ display:block; font-size:14px; color:var(--muted); margin:10px 0 4px }
+input,select,textarea{
+  width:100%; padding:11px 12px; font:inherit; color:var(--ink);
+  background:var(--bg); border:1px solid var(--line); border-radius:10px;
+}
+input:focus,select:focus,textarea:focus,button:focus-visible{ outline:2px solid var(--accent); outline-offset:1px }
+.row{ display:grid; grid-template-columns:1fr 1fr; gap:10px }
+.calc{ display:flex; justify-content:space-between; margin-top:14px; padding:10px 12px; background:var(--bg); border-radius:10px; font-weight:600 }
+.btn{
+  width:100%; margin-top:14px; padding:14px; border:0; border-radius:12px;
+  background:var(--accent); color:var(--accent-ink); font:inherit; font-weight:700;
+}
+.btn.alt{ background:transparent; color:var(--ink); border:1px solid var(--line) }
+.btn.sm{ width:auto; margin:0; padding:8px 12px; font-size:14px }
+.item h3{ margin:0 0 2px; font-size:17px }
+.item .meta{ color:var(--muted); font-size:14px }
+.item .acts{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px }
+.bal{ font-weight:700 } .bal.due{ color:var(--warn) } .bal.paid{ color:var(--ok) }
+.empty{ text-align:center; color:var(--muted); padding:28px 12px }
+.msg{ position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translateX(-50%);
+  background:var(--accent); color:var(--accent-ink); padding:10px 16px; border-radius:20px; font-weight:600; display:none; z-index:20 }
+.hint{ font-size:13px; color:var(--muted); margin-top:6px }
+</style>
+</head>
+<body>
+<header><h1>ჯავშნები</h1></header>
+<div class="tabs">
+  <button data-t="new" class="on">ახალი</button>
+  <button data-t="list">სია</button>
+  <button data-t="set">პარამეტრები</button>
+</div>
+<main>
+
+<section id="new" class="on">
+  <div class="card">
+    <input type="hidden" id="editId">
+    <label for="name">სტუმრის სახელი *</label>
+    <input id="name" autocomplete="off">
+    <div class="row">
+      <div><label for="phone">ტელეფონი</label><input id="phone" type="tel"></div>
+      <div><label for="email">ელფოსტა</label><input id="email" type="email"></div>
+    </div>
+    <div class="row">
+      <div><label for="cin">შესვლა *</label><input id="cin" type="date"></div>
+      <div><label for="cout">გასვლა *</label><input id="cout" type="date"></div>
+    </div>
+    <div class="row">
+      <div><label for="room">ნომერი / ოთახი</label><input id="room" value="D106"></div>
+      <div><label for="guests">სტუმრები</label><input id="guests" type="number" min="1" inputmode="numeric" value="2"></div>
+    </div>
+    <label for="src">წყარო</label>
+    <select id="src">
+      <option>პირდაპირ</option><option>Booking</option><option>Airbnb</option><option>სხვა</option>
+    </select>
+    <div class="row">
+      <div><label for="price">მთლიანი ფასი</label><input id="price" type="number" min="0" inputmode="decimal"></div>
+      <div><label for="paid">წინასწარ გადახდილი</label><input id="paid" type="number" min="0" inputmode="decimal"></div>
+    </div>
+    <label for="recv">რესეფშენში გადახდილი</label>
+    <input id="recv" type="number" min="0" inputmode="decimal">
+    <label for="payAt">თანხას გადაიხდის</label>
+    <select id="payAt"><option value="">— არ არის მითითებული —</option>ს<option>ადგილზე რესეფშენში</option><option>ჩემთან პირადი ჩარიცხვით</option></select>
+    <label for="clean">დალაგება რესეფშენით</label>
+    <select id="clean"><option>კი</option><option>არა</option></select>
+    <div class="calc"><span id="nightsOut">ღამე: 0</span><span id="balOut">ნაშთი: 0</span></div>
+    <label for="note">შენიშვნა</label>
+    <textarea id="note" rows="2"></textarea>
+    <button class="btn" id="save">შენახვა</button>
+    <button class="btn alt" id="cancelEdit" style="display:none">რედაქტირების გაუქმება</button>
+  </div>
+</section>
+
+<section id="list">
+  <div class="card">
+    <button class="btn" id="exportAll" style="margin-top:0">Excel-ში გადმოწერა / გაგზავნა</button>
+    <div class="hint">ფაილი იხსნება Excel-ში. გაზიარების მენიუდან შეგიძლიათ პირდაპირ მეილზე გაგზავნა.</div>
+  </div>
+  <div id="items"></div>
+</section>
+
+<section id="set">
+  <div class="card">
+    <label for="myMail">მიმღების ელფოსტა (სადაც ჯავშნები იგზავნება)</label>
+    <input id="myMail" type="email" placeholder="palace@orbi.net">
+    <button class="btn" id="saveSet">პარამეტრების შენახვა</button>
+  </div>
+  <div class="card">
+    <strong>სარეზერვო ასლი</strong>
+    <div class="hint">მონაცემები ინახება მხოლოდ ამ ტელეფონში. დროდადრო გადმოწერეთ ასლი.</div>
+    <button class="btn alt" id="backup">ასლის გადმოწერა (JSON)</button>
+    <button class="btn alt" id="restoreBtn">ასლის აღდგენა</button>
+    <input type="file" id="restoreFile" accept=".json,application/json" style="display:none">
+  </div>
+</section>
+
+</main>
+<div class="msg" id="msg"></div>
+
+<script>
+(function(){
+  var KEY_B='hotel_bookings_v1', KEY_S='hotel_settings_v1';
+  var $=function(id){return document.getElementById(id)};
+
+  function load(k,def){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):def }catch(e){ return def } }
+  function store(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)) }catch(e){ toast('ვერ შეინახა') } }
+  var bookings=load(KEY_B,[]), settings=load(KEY_S,{mail:''});
+  var TO='palace@orbi.net';
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}) }
+  function toast(t){ var m=$('msg'); m.textContent=t; m.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(function(){m.style.display='none'},2200) }
+  function nights(a,b){ if(!a||!b) return 0; var n=Math.round((new Date(b)-new Date(a))/864e5); return n>0?n:0 }
+  function num(v){ var n=parseFloat(v); return isNaN(n)?0:n }
+  function fmtDate(d){ if(!d) return ''; var p=d.split('-'); return p[2]+'.'+p[1]+'.'+p[0] }
+
+  // tabs
+  document.querySelectorAll('.tabs button').forEach(function(b){
+    b.onclick=function(){
+      document.querySelectorAll('.tabs button').forEach(function(x){x.classList.remove('on')});
+      document.querySelectorAll('section').forEach(function(x){x.classList.remove('on')});
+      b.classList.add('on'); $(b.dataset.t).classList.add('on');
+      if(b.dataset.t==='list') render();
+      window.scrollTo(0,0);
+    };
+  });
+  function go(t){ document.querySelector('.tabs button[data-t="'+t+'"]').click() }
+
+  // live calc
+  function calc(){
+    var n=nights($('cin').value,$('cout').value);
+    $('nightsOut').textContent='ღამე: '+n;
+    $('balOut').textContent='ნაშთი: '+(num($('price').value)-num($('paid').value)-num($('recv').value));
+  }
+  ['cin','cout','price','paid','recv'].forEach(function(i){ $(i).addEventListener('input',calc) });
+  $('cin').addEventListener('change',function(){
+    if(!$('cout').value || $('cout').value<=$('cin').value){
+      var d=new Date($('cin').value); d.setDate(d.getDate()+1);
+      if(!isNaN(d)) $('cout').value=d.toISOString().slice(0,10);
+    }
+    calc();
+  });
+
+  function clearForm(){
+    ['editId','name','phone','email','cin','cout','room','price','paid','recv','note'].forEach(function(i){$(i).value=''});
+    $('guests').value='2'; $('src').selectedIndex=0; $('payAt').selectedIndex=0; $('clean').selectedIndex=0;
+    $('cancelEdit').style.display='none'; $('save').textContent='შენახვა'; calc();
+  }
+  $('cancelEdit').onclick=function(){ clearForm(); go('list') };
+
+  $('save').onclick=function(){
+    if(!$('name').value.trim()){ toast('ჩაწერეთ სტუმრის სახელი'); $('name').focus(); return }
+    if(!$('cin').value||!$('cout').value){ toast('მიუთითეთ თარიღები'); return }
+    if(nights($('cin').value,$('cout').value)<1){ toast('გასვლა უნდა იყოს შესვლის შემდეგ'); return }
+    var id=$('editId').value||String(Date.now());
+    var rec={
+      id:id, name:$('name').value.trim(), phone:$('phone').value.trim(), email:$('email').value.trim(),
+      cin:$('cin').value, cout:$('cout').value, room:$('room').value.trim(), guests:$('guests').value,
+      src:$('src').value, price:num($('price').value), paid:num($('paid').value), recv:num($('recv').value), payAt:$('payAt').value, clean:$('clean').value, note:$('note').value.trim(),
+      created:new Date().toISOString()
+    };
+    var i=bookings.findIndex(function(b){return b.id===id});
+    if(i>=0){ rec.created=bookings[i].created; bookings[i]=rec } else bookings.push(rec);
+    store(KEY_B,bookings);
+    clearForm(); toast('შენახულია');
+    go('list');
+  };
+
+  function slashDate(d){ if(!d) return ''; var p=d.split('-'); return p[2]+'/'+p[1]+'/'+p[0] }
+  function mailOne(b){
+    var to=settings.mail||TO;
+    var bal=b.price-b.paid-(b.recv||0);
+    var transfer=(b.payAt==='ჩემთან პირადი ჩარიცხვით');
+    var amount=transfer?(b.paid>0?b.paid:(b.price-(b.recv||0))):((b.recv>0)?b.recv:bal);
+    var where=b.payAt||'რესეფშენში';
+    var lines=[
+      'ჯავშანი '+(b.room||''),
+      'სახელი:',
+      b.name,
+      'ჩექინი : '+slashDate(b.cin),
+      'ჩექაუთი : '+slashDate(b.cout)
+    ];
+    if(transfer){
+      lines.push('გადახდა: ჩემთან');
+    } else {
+      if(amount>0) lines.push('გადახდა: '+where+' '+amount+' ლარი');
+      lines.push('თანხა აისახოს ნომრის ბალანსზე');
+    }
+    if(b.clean!=='არა') lines.push('დალაგების ქვითარს გამოვგზავნი');
+    if(b.note) lines.push('', 'შენიშვნა: '+b.note);
+    var subj='ჯავშანი '+(b.room||'')+'-ში';
+    location.href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(lines.join('\n'));
+  }
+
+  function render(){
+    var box=$('items');
+    if(!bookings.length){ box.innerHTML='<div class="empty">ჯავშნები ჯერ არ არის.<br>დაამატეთ პირველი „ახალი" განყოფილებაში.</div>'; return }
+    var sorted=bookings.slice().sort(function(a,b){return a.cin<b.cin?1:-1});
+    box.innerHTML=sorted.map(function(b){
+      var bal=b.price-b.paid-(b.recv||0);
+      return '<div class="card item" data-id="'+esc(b.id)+'">'+
+        '<h3>'+esc(b.name)+'</h3>'+
+        '<div class="meta">'+fmtDate(b.cin)+' – '+fmtDate(b.cout)+' · '+nights(b.cin,b.cout)+' ღამე'+
+        (b.room?' · '+esc(b.room):'')+' · '+esc(b.src)+(b.clean==='არა'?' · დალაგების გარეშე':'')+'</div>'+
+        '<div class="meta">'+(b.phone?esc(b.phone)+' · ':'')+'ფასი '+b.price+' · წინასწარ '+b.paid+' · რესეფშენში '+(b.recv||0)+' · <span class="bal '+(bal>0?'due':'paid')+'">ნაშთი '+bal+(bal>0&&b.payAt?' ('+esc(b.payAt)+')':'')+'</span></div>'+
+        (b.note?'<div class="meta">'+esc(b.note)+'</div>':'')+
+        '<div class="acts">'+
+          '<button class="btn sm" data-a="mail">მეილზე</button>'+
+          '<button class="btn sm alt" data-a="edit">შეცვლა</button>'+
+          '<button class="btn sm alt" data-a="del">წაშლა</button>'+
+        '</div></div>';
+    }).join('');
+  }
+  $('items').addEventListener('click',function(e){
+    var a=e.target.getAttribute('data-a'); if(!a) return;
+    var id=e.target.closest('.item').dataset.id;
+    var b=bookings.find(function(x){return x.id===id}); if(!b) return;
+    if(a==='mail') mailOne(b);
+    if(a==='del'){ if(confirm('წავშალო ჯავშანი: '+b.name+'?')){ bookings=bookings.filter(function(x){return x.id!==id}); store(KEY_B,bookings); render() } }
+    if(a==='edit'){
+      $('editId').value=b.id; $('name').value=b.name; $('phone').value=b.phone; $('email').value=b.email;
+      $('cin').value=b.cin; $('cout').value=b.cout; $('room').value=b.room; $('guests').value=b.guests;
+      $('src').value=b.src; $('price').value=b.price; $('paid').value=b.paid; $('recv').value=b.recv||''; $('payAt').value=b.payAt||''; $('clean').value=b.clean||'კი'; $('note').value=b.note;
+      $('save').textContent='ცვლილების შენახვა'; $('cancelEdit').style.display='block'; calc(); go('new');
+    }
+  });
+
+  // file helpers (share sheet on iPhone, download elsewhere)
+  function deliver(blob,filename,type){
+    var file; try{ file=new File([blob],filename,{type:type}) }catch(e){}
+    if(file && navigator.canShare && navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:filename}).catch(function(){});
+      return;
+    }
+    var url=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url)},4000);
+  }
+  function csvCell(v){ v=String(v==null?'':v); return '"'+v.replace(/"/g,'""')+'"' }
+
+  $('exportAll').onclick=function(){
+    if(!bookings.length){ toast('სია ცარიალია'); return }
+    var head=['სტუმარი','ტელეფონი','ელფოსტა','შესვლა','გასვლა','ღამეები','ნომერი','სტუმრები','წყარო','ფასი','წინასწარ გადახდილი','რესეფშენში გადახდილი','ნაშთი','თანხას გადაიხდის','დალაგება','შენიშვნა'];
+    var rows=bookings.slice().sort(function(a,b){return a.cin>b.cin?1:-1}).map(function(b){
+      return [b.name,b.phone,b.email,fmtDate(b.cin),fmtDate(b.cout),nights(b.cin,b.cout),b.room,b.guests,b.src,b.price,b.paid,(b.recv||0),b.price-b.paid-(b.recv||0),b.payAt||'',b.clean||'კი',b.note].map(csvCell).join(',');
+    });
+    var csv='\uFEFFsep=,\r\n'+head.map(csvCell).join(',')+'\r\n'+rows.join('\r\n');
+    deliver(new Blob([csv],{type:'text/csv;charset=utf-8'}),'javshnebi.csv','text/csv');
+  };
+
+  // settings
+  $('myMail').value=settings.mail||TO;
+  $('saveSet').onclick=function(){
+    settings={mail:$('myMail').value.trim()||TO};
+    store(KEY_S,settings); toast('შენახულია');
+  };
+  $('backup').onclick=function(){
+    deliver(new Blob([JSON.stringify({bookings:bookings,settings:settings})],{type:'application/json'}),'javshnebi-backup.json','application/json');
+  };
+  $('restoreBtn').onclick=function(){ $('restoreFile').click() };
+  $('restoreFile').onchange=function(){
+    var f=this.files[0]; if(!f) return;
+    var r=new FileReader();
+    r.onload=function(){
+      try{
+        var d=JSON.parse(r.result);
+        if(!Array.isArray(d.bookings)) throw 0;
+        if(!confirm('ამჟამინდელი მონაცემები ჩანაცვლდება. გავაგრძელო?')) return;
+        bookings=d.bookings; settings=d.settings||settings;
+        store(KEY_B,bookings); store(KEY_S,settings);
+        $('myMail').value=settings.mail||TO;
+        toast('აღდგენილია');
+      }catch(e){ toast('ფაილი არასწორია') }
+    };
+    r.readAsText(f);
+  };
+
+  calc();
+})();
+</script>
+</body>
+</html>
